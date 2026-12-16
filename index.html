@@ -162,7 +162,6 @@ footer a{color:var(--cyan);text-decoration:none}
   <a class="logo" href="#"><span>MORVEH</span> · EDIT</a>
   <nav>
     <a href="#proyectos">Proyectos</a>
-    <a href="#subir">Subir</a>
     <a href="#contacto">Contacto</a>
   </nav>
 </header>
@@ -173,7 +172,6 @@ footer a{color:var(--cyan);text-decoration:none}
   <p>Una selección de mis trabajos de edición. Si algo te interesa, ábrelo y pídeme el archivo.</p>
   <div class="cta">
     <a class="btn" href="#proyectos">Ver proyectos</a>
-    <a class="btn alt" href="#subir">Subir vídeo</a>
   </div>
 </div>
 
@@ -183,32 +181,6 @@ footer a{color:var(--cyan);text-decoration:none}
     <small id="contador"></small>
   </div>
   <main class="grid" id="grid"></main>
-</section>
-
-<section id="subir" class="wrap">
-  <div class="sec-title">
-    <h2>Subir vídeo</h2>
-  </div>
-  <div class="upload-box">
-    <h3>Añadir un vídeo</h3>
-    <p class="nota">Lo que añadas aquí solo se ve en este navegador y hasta que cierres la página. Para que lo vea todo el mundo: sube el vídeo a YouTube o Vimeo como no listado, pega su enlace aquí y añade el código que aparece a la lista <code>PROYECTOS</code> de <code>index.html</code>.</p>
-    <div class="fields">
-      <label>Título
-        <input id="u-titulo" type="text" placeholder="Nombre del proyecto">
-      </label>
-      <label>Archivo de vídeo (solo en este navegador)
-        <input id="u-file" type="file" accept="video/*">
-      </label>
-      <label>O enlace de YouTube / Vimeo
-        <input id="u-link" type="url" placeholder="https://youtu.be/...">
-      </label>
-      <label>Imagen de portada (opcional)
-        <input id="u-cover" type="file" accept="image/*">
-      </label>
-    </div>
-    <button id="u-add" class="btn" type="button">Añadir vídeo</button>
-    <textarea id="u-code" class="code" readonly></textarea>
-  </div>
 </section>
 
 <div class="modal" id="modal">
@@ -250,18 +222,9 @@ const PROYECTOS = [];
 const gridEl = document.getElementById("grid");
 const modal = document.getElementById("modal");
 const media = document.getElementById("media");
-const subidos = []; // vídeos añadidos desde esta página (solo en este navegador)
 
 document.getElementById("contacto-mail").textContent = CONTACTO;
 document.getElementById("contacto-mail").href = "mailto:" + CONTACTO;
-
-function aEmbed(url) {
-  let m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
-  if (m) return "https://www.youtube.com/embed/" + m[1];
-  m = url.match(/vimeo\.com\/(?:video\/)?(\d+)\/?([a-f0-9]+)?/);
-  if (m) return "https://player.vimeo.com/video/" + m[1] + (m[2] ? "?h=" + m[2] : "");
-  return null;
-}
 
 const miniaturasCache = new Map();
 
@@ -292,7 +255,7 @@ function generarMiniatura(src) {
 
 function pintarGrid() {
   gridEl.innerHTML = "";
-  const lista = [...subidos, ...PROYECTOS];
+  const lista = [...PROYECTOS];
   document.getElementById("contador").textContent = lista.length + (lista.length === 1 ? " vídeo" : " vídeos");
 
   if (lista.length === 0) {
@@ -397,63 +360,6 @@ function cerrar() {
   modal.classList.remove("open");
   media.innerHTML = ""; // para que el vídeo deje de sonar
 }
-
-document.getElementById("u-add").onclick = () => {
-  const titulo = document.getElementById("u-titulo").value.trim() || "Vídeo sin título";
-  const file = document.getElementById("u-file").files[0];
-  const link = document.getElementById("u-link").value.trim();
-  const coverFile = document.getElementById("u-cover").files[0];
-  const miniatura = coverFile ? URL.createObjectURL(coverFile) : "";
-  const code = document.getElementById("u-code");
-
-  if (file) {
-    subidos.unshift({
-      titulo,
-      categoria: "Vídeo",
-      descripcion: "Vídeo añadido desde este navegador.",
-      miniatura,
-      video: URL.createObjectURL(file),
-      embed: "",
-      descargable: ""
-    });
-    code.style.display = "none";
-  } else if (link) {
-    const embed = aEmbed(link);
-    if (!embed) {
-      alert("Ese enlace no parece de YouTube o Vimeo.");
-      return;
-    }
-    subidos.unshift({
-      titulo,
-      categoria: "Vídeo",
-      descripcion: "",
-      miniatura,
-      video: "",
-      embed,
-      descargable: ""
-    });
-    code.value =
-      "  {\n" +
-      "    titulo: " + JSON.stringify(titulo) + ",\n" +
-      "    categoria: \"Vídeo\",\n" +
-      "    descripcion: \"\",\n" +
-      "    miniatura: \"\",\n" +
-      "    video: \"\",\n" +
-      "    embed: " + JSON.stringify(embed) + ",\n" +
-      "    descargable: \"\"\n" +
-      "  },";
-    code.style.display = "block";
-  } else {
-    alert("Elige un archivo de vídeo o pega un enlace.");
-    return;
-  }
-
-  document.getElementById("u-titulo").value = "";
-  document.getElementById("u-file").value = "";
-  document.getElementById("u-link").value = "";
-  document.getElementById("u-cover").value = "";
-  pintarGrid();
-};
 
 document.getElementById("close").onclick = cerrar;
 modal.onclick = e => { if (e.target === modal) cerrar(); };
