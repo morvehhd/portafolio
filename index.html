@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi portafolio de edición</title>
+<style>
+:root{--bg:#0e0e11;--panel:#17171c;--text:#f2f2f5;--muted:#9a9aa6;--accent:#ff5a5f;--line:#26262e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+header{padding:80px 24px 40px;max-width:1100px;margin:0 auto}
+header h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.02em}
+header p{color:var(--muted);margin-top:12px;max-width:600px}
+.filters{max-width:1100px;margin:0 auto;padding:0 24px 24px;display:flex;gap:8px;flex-wrap:wrap}
+.filters button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:8px 16px;border-radius:999px;cursor:pointer;font:inherit}
+.filters button.active,.filters button:hover{color:var(--text);border-color:var(--accent)}
+.grid{max-width:1100px;margin:0 auto;padding:0 24px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#2a2a35,#1a1a22);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.card .info{padding:14px 16px}
+.card h3{font-size:1.05rem}
+.card span{color:var(--muted);font-size:.85rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.open{display:flex}
+.modal-box{background:var(--panel);border-radius:16px;max-width:900px;width:100%;max-height:90vh;overflow:auto;position:relative}
+.media{aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.media video,.media iframe{width:100%;height:100%;border:0}
+.modal-body{padding:20px 24px 24px}
+.modal-body h2{font-size:1.4rem}
+.modal-body p{color:var(--muted);margin:8px 0 16px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;margin:0 8px 8px 0}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.close{position:absolute;top:10px;right:14px;background:none;border:0;color:#fff;font-size:28px;cursor:pointer;z-index:2}
+footer{text-align:center;color:var(--muted);padding:40px 24px;border-top:1px solid var(--line)}
+footer a{color:var(--text)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mi trabajo de edición</h1>
+  <p>Una selección de mis ediciones. Si te interesa alguna, ábrela y pídeme el archivo.</p>
+</header>
+
+<nav class="filters" id="filters"></nav>
+<main class="grid" id="grid"></main>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="close" id="close" aria-label="Cerrar">&times;</button>
+    <div class="media" id="media"></div>
+    <div class="modal-body">
+      <h2 id="m-title"></h2>
+      <p id="m-desc"></p>
+      <a class="btn" id="m-request" href="#">Pedir archivo</a>
+      <a class="btn ghost" id="m-download" href="#" style="display:none">Descargar</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Contacto: <a id="contacto" href="#"></a></p>
+</footer>
+
+<script>
+/* ==========================================================
+   CONFIGURACIÓN: cambia esto por tu correo real
+   ========================================================== */
+const CONTACTO = "jairobiix@icloud.com";
+
+/* ==========================================================
+   TUS EDICIONES: añade, quita o modifica entradas aquí.
+   - titulo, categoria, descripcion: texto que se ve
+   - miniatura: imagen de portada (ej: "media/portada.jpg") o ""
+   - video: archivo de vídeo local (ej: "media/proyecto.mp4") o ""
+   - embed: enlace de YouTube/Vimeo no listado (ej: "https://www.youtube.com/embed/ID") o ""
+   - descargable: archivo que la gente puede bajarse directamente o ""
+   ========================================================== */
+const PROYECTOS = [
+  {
+    titulo: "Proyecto de ejemplo 1",
+    categoria: "Vídeo",
+    descripcion: "Descripción breve de la edición: qué hiciste, duración, estilo.",
+    miniatura: "",
+    video: "",
+    embed: "",
+    descargable: ""
+  },
+  {
+    titulo: "Proyecto de ejemplo 2",
+    categoria: "Vídeo",
+    descripcion: "Otra edición de ejemplo. Sustitúyela por la tuya.",
+    miniatura: "",
+    video: "",
+    embed: "",
+    descargable: ""
+  },
+  {
+    titulo: "Proyecto de ejemplo 3",
+    categoria: "Fotografía",
+    descripcion: "Retoque fotográfico de ejemplo.",
+    miniatura: "",
+    video: "",
+    embed: "",
+    descargable: ""
+  }
+];
+
+/* ==========================================================
+   LÓGICA (no hace falta tocar nada de aquí abajo)
+   ========================================================== */
+const filtersEl = document.getElementById("filters");
+const gridEl = document.getElementById("grid");
+const modal = document.getElementById("modal");
+const media = document.getElementById("media");
+let categoriaActual = "Todos";
+
+document.getElementById("contacto").textContent = CONTACTO;
+document.getElementById("contacto").href = "mailto:" + CONTACTO;
+
+function pintarFiltros() {
+  const cats = ["Todos", ...new Set(PROYECTOS.map(p => p.categoria))];
+  filtersEl.innerHTML = "";
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.textContent = c;
+    if (c === categoriaActual) b.classList.add("active");
+    b.onclick = () => { categoriaActual = c; pintarFiltros(); pintarGrid(); };
+    filtersEl.appendChild(b);
+  });
+}
+
+function pintarGrid() {
+  gridEl.innerHTML = "";
+  PROYECTOS
+    .filter(p => categoriaActual === "Todos" || p.categoria === categoriaActual)
+    .forEach(p => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const thumb = document.createElement("div");
+      thumb.className = "thumb";
+      if (p.miniatura) {
+        const img = document.createElement("img");
+        img.src = p.miniatura;
+        img.alt = p.titulo;
+        thumb.appendChild(img);
+      } else {
+        thumb.textContent = "▶ " + p.categoria;
+      }
+
+      const info = document.createElement("div");
+      info.className = "info";
+      const h = document.createElement("h3");
+      h.textContent = p.titulo;
+      const s = document.createElement("span");
+      s.textContent = p.categoria;
+      info.append(h, s);
+
+      card.append(thumb, info);
+      card.onclick = () => abrir(p);
+      gridEl.appendChild(card);
+    });
+}
+
+function abrir(p) {
+  media.innerHTML = "";
+  if (p.embed) {
+    const f = document.createElement("iframe");
+    f.src = p.embed;
+    f.allow = "autoplay; fullscreen; picture-in-picture";
+    f.allowFullscreen = true;
+    media.appendChild(f);
+  } else if (p.video) {
+    const v = document.createElement("video");
+    v.src = p.video;
+    v.controls = true;
+    if (p.miniatura) v.poster = p.miniatura;
+    media.appendChild(v);
+  } else {
+    media.textContent = "Sin vista previa";
+  }
+
+  document.getElementById("m-title").textContent = p.titulo;
+  document.getElementById("m-desc").textContent = p.descripcion;
+
+  const asunto = "Pedido de archivo: " + p.titulo;
+  const cuerpo = "Hola, me gustaría recibir el archivo de \"" + p.titulo + "\".";
+  document.getElementById("m-request").href =
+    "mailto:" + CONTACTO + "?subject=" + encodeURIComponent(asunto) +
+    "&body=" + encodeURIComponent(cuerpo);
+
+  const dl = document.getElementById("m-download");
+  if (p.descargable) {
+    dl.href = p.descargable;
+    dl.setAttribute("download", "");
+    dl.style.display = "inline-block";
+  } else {
+    dl.removeAttribute("download");
+    dl.style.display = "none";
+  }
+
+  modal.classList.add("open");
+}
+
+function cerrar() {
+  modal.classList.remove("open");
+  media.innerHTML = ""; // para que el vídeo deje de sonar
+}
+
+document.getElementById("close").onclick = cerrar;
+modal.onclick = e => { if (e.target === modal) cerrar(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+
+pintarFiltros();
+pintarGrid();
+</script>
+</body>
+</html>
