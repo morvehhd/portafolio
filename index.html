@@ -3,57 +3,194 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mis ediciones de vídeo</title>
+<title>MORVEH · Edición de vídeo</title>
 <style>
-:root{--bg:#0e0e11;--panel:#17171c;--text:#f2f2f5;--muted:#9a9aa6;--accent:#ff5a5f;--line:#26262e}
+:root{
+  --bg:#07080d;--panel:#0f1119;--panel2:#141826;--text:#eef1ff;--muted:#8b93b0;
+  --cyan:#00e5ff;--magenta:#ff2e88;--line:#1f2538;
+  --clip:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
-header{padding:80px 24px 40px;max-width:1100px;margin:0 auto}
-header h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.02em}
-header p{color:var(--muted);margin-top:12px;max-width:600px}
-.upload{max-width:1100px;margin:0 auto;padding:0 24px 40px}
-.upload-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
-.upload-box h2{font-size:1.2rem;margin-bottom:6px}
-.upload-box .nota{color:var(--muted);font-size:.9rem;margin-bottom:16px}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
-.fields label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
-.fields input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
-.fields input[type=file]{padding:8px}
-.upload-box button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
-.code{width:100%;margin-top:16px;min-height:140px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px ui-monospace,Menlo,monospace;display:none}
-.grid{max-width:1100px;margin:0 auto;padding:0 24px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-4px);border-color:var(--accent)}
-.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#2a2a35,#1a1a22);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;position:relative}
-.thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.card .info{padding:14px 16px}
-.card h3{font-size:1.05rem}
-.card span{color:var(--muted);font-size:.85rem}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;
+  background-image:
+    linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px);
+  background-size:44px 44px;
+}
+body::before{ /* líneas de escaneo sutiles */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);
+}
+a{color:inherit}
+
+/* ---------- barra superior ---------- */
+.topbar{
+  position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  padding:16px 28px;background:rgba(7,8,13,.85);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.logo{font-weight:900;letter-spacing:.22em;font-size:1.05rem;text-decoration:none}
+.logo span{color:var(--cyan)}
+.topbar nav{display:flex;gap:22px}
+.topbar nav a{text-decoration:none;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.14em;transition:color .2s}
+.topbar nav a:hover{color:var(--cyan)}
+
+/* ---------- cabecera ---------- */
+.hero{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:110px 28px 80px}
+.tag{
+  display:inline-block;font-size:.72rem;letter-spacing:.25em;text-transform:uppercase;
+  color:var(--cyan);border:1px solid var(--cyan);padding:6px 12px;margin-bottom:22px;
+  box-shadow:0 0 16px rgba(0,229,255,.2) inset;
+}
+.hero h1{
+  font-size:clamp(2.6rem,7vw,5.4rem);font-weight:900;line-height:1;letter-spacing:-.01em;text-transform:uppercase;
+  background:linear-gradient(90deg,var(--text) 0%,var(--cyan) 55%,var(--magenta) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:var(--muted);margin-top:18px;max-width:560px;font-size:1.05rem}
+.hero .cta{display:inline-flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+
+.btn{
+  display:inline-block;text-decoration:none;text-transform:uppercase;letter-spacing:.12em;font:inherit;
+  font-size:.82rem;font-weight:800;padding:14px 24px;border:0;cursor:pointer;color:#06070b;
+  background:linear-gradient(90deg,var(--cyan),#7df9ff);clip-path:var(--clip);transition:transform .2s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(0,229,255,.45)}
+.btn.alt{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--magenta)}
+.btn.alt:hover{box-shadow:inset 0 0 0 1px var(--magenta),0 0 22px rgba(255,46,136,.35)}
+
+/* ---------- secciones ---------- */
+section{position:relative;z-index:1}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px 90px}
+.sec-title{display:flex;align-items:center;gap:14px;margin-bottom:34px}
+.sec-title::before{content:"";width:6px;height:28px;background:var(--magenta);box-shadow:0 0 14px var(--magenta)}
+.sec-title h2{font-size:1.35rem;text-transform:uppercase;letter-spacing:.16em;font-weight:900}
+.sec-title small{margin-left:auto;color:var(--muted);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- tarjetas de proyectos ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:26px}
+.card{
+  background:var(--panel);border:1px solid var(--line);clip-path:var(--clip);
+  cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;
+}
+.card:hover{transform:translateY(-6px);border-color:var(--cyan);box-shadow:0 0 30px rgba(0,229,255,.22)}
+.thumb{
+  aspect-ratio:16/9;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#161b2e 0%,#0a0d17 60%,#1d0f22 100%);
+}
+.thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;transition:transform .4s}
+.card:hover .thumb img{transform:scale(1.05)}
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(7,8,13,.85))}
+.play{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
+  width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(7,8,13,.6);border:2px solid var(--cyan);color:var(--cyan);font-size:1.2rem;
+  box-shadow:0 0 18px rgba(0,229,255,.45);transition:transform .25s;
+}
+.card:hover .play{transform:translate(-50%,-50%) scale(1.1)}
+.badge{
+  position:absolute;top:12px;left:12px;z-index:2;background:var(--magenta);color:#fff;
+  font-size:.66rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:4px 9px;
+}
+.card .info{padding:16px 18px 18px}
+.card h3{font-size:1.05rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.card .desc{color:var(--muted);font-size:.88rem;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{
+  grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--muted);
+  border:1px dashed var(--line);clip-path:var(--clip);
+}
+.empty strong{display:block;color:var(--text);font-size:1.1rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
+
+/* ---------- subir vídeo ---------- */
+.upload-box{
+  background:var(--panel2);border:1px solid var(--line);padding:34px;clip-path:var(--clip);position:relative;
+}
+.upload-box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--cyan),var(--magenta))}
+.upload-box h3{font-size:1.1rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
+.upload-box .nota{color:var(--muted);font-size:.9rem;margin-bottom:22px;max-width:760px}
+.upload-box code{color:var(--cyan);font-size:.85em}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:20px}
+.fields label{display:flex;flex-direction:column;gap:8px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fields input{
+  background:var(--bg);color:var(--text);border:1px solid var(--line);padding:12px 14px;font:inherit;font-size:.92rem;
+  transition:border-color .2s,box-shadow .2s;
+}
+.fields input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.25)}
+.fields input[type=file]{padding:9px;font-size:.85rem;color:var(--muted)}
+#u-add{background:linear-gradient(90deg,var(--magenta),#ff6fb0);color:#fff}
+#u-add:hover{box-shadow:0 0 24px rgba(255,46,136,.45)}
+.code{
+  width:100%;margin-top:20px;min-height:150px;background:var(--bg);color:var(--cyan);border:1px solid var(--line);
+  padding:14px;font:13px ui-monospace,Menlo,monospace;display:none;
+}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(3,4,8,.88);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
 .modal.open{display:flex}
-.modal-box{background:var(--panel);border-radius:16px;max-width:900px;width:100%;max-height:90vh;overflow:auto;position:relative}
+.modal-box{
+  background:var(--panel);border:1px solid var(--cyan);box-shadow:0 0 40px rgba(0,229,255,.2);
+  max-width:960px;width:100%;max-height:90vh;overflow:auto;position:relative;clip-path:var(--clip);
+}
 .media{aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .media video,.media iframe{width:100%;height:100%;border:0}
-.modal-body{padding:20px 24px 24px}
-.modal-body h2{font-size:1.4rem}
-.modal-body p{color:var(--muted);margin:8px 0 16px}
-.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;margin:0 8px 8px 0}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
-.close{position:absolute;top:10px;right:14px;background:none;border:0;color:#fff;font-size:28px;cursor:pointer;z-index:2}
-footer{text-align:center;color:var(--muted);padding:40px 24px;border-top:1px solid var(--line)}
-footer a{color:var(--text)}
+.modal-body{padding:24px 28px 28px}
+.modal-body h2{font-size:1.4rem;text-transform:uppercase;letter-spacing:.06em}
+.modal-body p{color:var(--muted);margin:10px 0 20px}
+.modal-body .btn{margin:0 10px 10px 0}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.close{position:absolute;top:10px;right:14px;background:none;border:0;color:var(--cyan);font-size:30px;cursor:pointer;z-index:2}
+
+footer{position:relative;z-index:1;text-align:center;color:var(--muted);padding:48px 24px;border-top:1px solid var(--line);font-size:.9rem}
+footer a{color:var(--cyan);text-decoration:none}
+
+@media (max-width:640px){
+  .topbar{padding:14px 18px}
+  .topbar nav{gap:14px}
+  .topbar nav a{font-size:.68rem}
+  .hero{padding:80px 20px 60px}
+  .wrap{padding:0 20px 70px}
+  .upload-box{padding:24px}
+}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Mis ediciones de vídeo</h1>
-  <p>Una selección de mis trabajos. Si te interesa alguno, ábrelo y pídeme el archivo.</p>
+<header class="topbar">
+  <a class="logo" href="#"><span>MORVEH</span> · EDIT</a>
+  <nav>
+    <a href="#proyectos">Proyectos</a>
+    <a href="#subir">Subir</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
 </header>
 
-<section class="upload">
+<div class="hero">
+  <span class="tag">Edición de vídeo</span>
+  <h1>Mis<br>ediciones</h1>
+  <p>Una selección de mis trabajos de edición. Si algo te interesa, ábrelo y pídeme el archivo.</p>
+  <div class="cta">
+    <a class="btn" href="#proyectos">Ver proyectos</a>
+    <a class="btn alt" href="#subir">Subir vídeo</a>
+  </div>
+</div>
+
+<section id="proyectos" class="wrap">
+  <div class="sec-title">
+    <h2>Proyectos</h2>
+    <small id="contador"></small>
+  </div>
+  <main class="grid" id="grid"></main>
+</section>
+
+<section id="subir" class="wrap">
+  <div class="sec-title">
+    <h2>Subir vídeo</h2>
+  </div>
   <div class="upload-box">
-    <h2>Añadir vídeo</h2>
+    <h3>Añadir un vídeo</h3>
     <p class="nota">Lo que añadas aquí solo se ve en este navegador y hasta que cierres la página. Para que lo vea todo el mundo: sube el vídeo a YouTube o Vimeo como no listado, pega su enlace aquí y añade el código que aparece a la lista <code>PROYECTOS</code> de <code>index.html</code>.</p>
     <div class="fields">
       <label>Título
@@ -65,13 +202,14 @@ footer a{color:var(--text)}
       <label>O enlace de YouTube / Vimeo
         <input id="u-link" type="url" placeholder="https://youtu.be/...">
       </label>
+      <label>Imagen de portada (opcional)
+        <input id="u-cover" type="file" accept="image/*">
+      </label>
     </div>
-    <button id="u-add" type="button">Añadir vídeo</button>
+    <button id="u-add" class="btn" type="button">Añadir vídeo</button>
     <textarea id="u-code" class="code" readonly></textarea>
   </div>
 </section>
-
-<main class="grid" id="grid"></main>
 
 <div class="modal" id="modal">
   <div class="modal-box">
@@ -86,8 +224,8 @@ footer a{color:var(--text)}
   </div>
 </div>
 
-<footer>
-  <p>Contacto: <a id="contacto" href="#"></a></p>
+<footer id="contacto">
+  <p>Contacto: <a id="contacto-mail" href="#"></a></p>
 </footer>
 
 <script>
@@ -104,26 +242,7 @@ const CONTACTO = "jairobiix@icloud.com";
    - embed: enlace de YouTube/Vimeo (ej: "https://www.youtube.com/embed/ID") o ""
    - descargable: archivo que se puede bajar directamente o ""
    ========================================================== */
-const PROYECTOS = [
-  {
-    titulo: "Proyecto de ejemplo 1",
-    categoria: "Vídeo",
-    descripcion: "Descripción breve de la edición: qué hiciste, duración, estilo.",
-    miniatura: "",
-    video: "",
-    embed: "",
-    descargable: ""
-  },
-  {
-    titulo: "Proyecto de ejemplo 2",
-    categoria: "Vídeo",
-    descripcion: "Otra edición de ejemplo. Sustitúyela por la tuya.",
-    miniatura: "",
-    video: "",
-    embed: "",
-    descargable: ""
-  }
-];
+const PROYECTOS = [];
 
 /* ==========================================================
    LÓGICA (no hace falta tocar nada de aquí abajo)
@@ -133,8 +252,8 @@ const modal = document.getElementById("modal");
 const media = document.getElementById("media");
 const subidos = []; // vídeos añadidos desde esta página (solo en este navegador)
 
-document.getElementById("contacto").textContent = CONTACTO;
-document.getElementById("contacto").href = "mailto:" + CONTACTO;
+document.getElementById("contacto-mail").textContent = CONTACTO;
+document.getElementById("contacto-mail").href = "mailto:" + CONTACTO;
 
 function aEmbed(url) {
   let m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
@@ -144,30 +263,89 @@ function aEmbed(url) {
   return null;
 }
 
+const miniaturasCache = new Map();
+
+// Toma un fotograma del vídeo (segundo 1, o a mitad si es más corto) y lo devuelve como imagen
+function generarMiniatura(src) {
+  if (miniaturasCache.has(src)) return miniaturasCache.get(src);
+  const promesa = new Promise((resolve, reject) => {
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.muted = true;
+    v.playsInline = true;
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 1) / 2); };
+    v.onseeked = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = v.videoWidth || 640;
+        c.height = v.videoHeight || 360;
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", 0.85));
+      } catch (e) { reject(e); }
+    };
+    v.onerror = reject;
+    v.src = src;
+  });
+  miniaturasCache.set(src, promesa);
+  return promesa;
+}
+
 function pintarGrid() {
   gridEl.innerHTML = "";
-  [...subidos, ...PROYECTOS].forEach(p => {
+  const lista = [...subidos, ...PROYECTOS];
+  document.getElementById("contador").textContent = lista.length + (lista.length === 1 ? " vídeo" : " vídeos");
+
+  if (lista.length === 0) {
+    const vacio = document.createElement("div");
+    vacio.className = "empty";
+    vacio.innerHTML = "<strong>Próximamente</strong>Aquí aparecerán mis próximas ediciones.";
+    gridEl.appendChild(vacio);
+    return;
+  }
+
+  lista.forEach(p => {
     const card = document.createElement("article");
     card.className = "card";
 
     const thumb = document.createElement("div");
     thumb.className = "thumb";
+
+    const img = document.createElement("img");
+    img.alt = p.titulo;
+    const yt = p.embed && p.embed.match(/youtube\.com\/embed\/([\w-]{11})/);
+
     if (p.miniatura) {
-      const img = document.createElement("img");
       img.src = p.miniatura;
-      img.alt = p.titulo;
       thumb.appendChild(img);
-    } else {
-      thumb.textContent = "▶ Vídeo";
+    } else if (p.video) {
+      thumb.appendChild(img);
+      generarMiniatura(p.video)
+        .then(url => { img.src = url; })
+        .catch(() => img.remove());
+    } else if (yt) {
+      img.src = "https://img.youtube.com/vi/" + yt[1] + "/hqdefault.jpg";
+      thumb.appendChild(img);
     }
+
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = "Vídeo";
+    const play = document.createElement("span");
+    play.className = "play";
+    play.textContent = "▶";
+    thumb.append(badge, play);
 
     const info = document.createElement("div");
     info.className = "info";
     const h = document.createElement("h3");
     h.textContent = p.titulo;
-    const s = document.createElement("span");
-    s.textContent = p.embed || p.video ? "Vídeo" : "Sin vídeo";
-    info.append(h, s);
+    info.appendChild(h);
+    if (p.descripcion) {
+      const d = document.createElement("p");
+      d.className = "desc";
+      d.textContent = p.descripcion;
+      info.appendChild(d);
+    }
 
     card.append(thumb, info);
     card.onclick = () => abrir(p);
@@ -224,6 +402,8 @@ document.getElementById("u-add").onclick = () => {
   const titulo = document.getElementById("u-titulo").value.trim() || "Vídeo sin título";
   const file = document.getElementById("u-file").files[0];
   const link = document.getElementById("u-link").value.trim();
+  const coverFile = document.getElementById("u-cover").files[0];
+  const miniatura = coverFile ? URL.createObjectURL(coverFile) : "";
   const code = document.getElementById("u-code");
 
   if (file) {
@@ -231,7 +411,7 @@ document.getElementById("u-add").onclick = () => {
       titulo,
       categoria: "Vídeo",
       descripcion: "Vídeo añadido desde este navegador.",
-      miniatura: "",
+      miniatura,
       video: URL.createObjectURL(file),
       embed: "",
       descargable: ""
@@ -247,7 +427,7 @@ document.getElementById("u-add").onclick = () => {
       titulo,
       categoria: "Vídeo",
       descripcion: "",
-      miniatura: "",
+      miniatura,
       video: "",
       embed,
       descargable: ""
@@ -271,6 +451,7 @@ document.getElementById("u-add").onclick = () => {
   document.getElementById("u-titulo").value = "";
   document.getElementById("u-file").value = "";
   document.getElementById("u-link").value = "";
+  document.getElementById("u-cover").value = "";
   pintarGrid();
 };
 
