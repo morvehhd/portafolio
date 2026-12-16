@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mi portafolio de edición</title>
+<title>Mis ediciones de vídeo</title>
 <style>
 :root{--bg:#0e0e11;--panel:#17171c;--text:#f2f2f5;--muted:#9a9aa6;--accent:#ff5a5f;--line:#26262e}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -11,9 +11,16 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 header{padding:80px 24px 40px;max-width:1100px;margin:0 auto}
 header h1{font-size:clamp(2.2rem,6vw,4rem);letter-spacing:-.02em}
 header p{color:var(--muted);margin-top:12px;max-width:600px}
-.filters{max-width:1100px;margin:0 auto;padding:0 24px 24px;display:flex;gap:8px;flex-wrap:wrap}
-.filters button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:8px 16px;border-radius:999px;cursor:pointer;font:inherit}
-.filters button.active,.filters button:hover{color:var(--text);border-color:var(--accent)}
+.upload{max-width:1100px;margin:0 auto;padding:0 24px 40px}
+.upload-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+.upload-box h2{font-size:1.2rem;margin-bottom:6px}
+.upload-box .nota{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.fields label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
+.fields input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+.fields input[type=file]{padding:8px}
+.upload-box button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.code{width:100%;margin-top:16px;min-height:140px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px ui-monospace,Menlo,monospace;display:none}
 .grid{max-width:1100px;margin:0 auto;padding:0 24px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}
 .card:hover{transform:translateY(-4px);border-color:var(--accent)}
@@ -40,11 +47,30 @@ footer a{color:var(--text)}
 <body>
 
 <header>
-  <h1>Mi trabajo de edición</h1>
-  <p>Una selección de mis ediciones. Si te interesa alguna, ábrela y pídeme el archivo.</p>
+  <h1>Mis ediciones de vídeo</h1>
+  <p>Una selección de mis trabajos. Si te interesa alguno, ábrelo y pídeme el archivo.</p>
 </header>
 
-<nav class="filters" id="filters"></nav>
+<section class="upload">
+  <div class="upload-box">
+    <h2>Añadir vídeo</h2>
+    <p class="nota">Lo que añadas aquí solo se ve en este navegador y hasta que cierres la página. Para que lo vea todo el mundo: sube el vídeo a YouTube o Vimeo como no listado, pega su enlace aquí y añade el código que aparece a la lista <code>PROYECTOS</code> de <code>index.html</code>.</p>
+    <div class="fields">
+      <label>Título
+        <input id="u-titulo" type="text" placeholder="Nombre del proyecto">
+      </label>
+      <label>Archivo de vídeo (solo en este navegador)
+        <input id="u-file" type="file" accept="video/*">
+      </label>
+      <label>O enlace de YouTube / Vimeo
+        <input id="u-link" type="url" placeholder="https://youtu.be/...">
+      </label>
+    </div>
+    <button id="u-add" type="button">Añadir vídeo</button>
+    <textarea id="u-code" class="code" readonly></textarea>
+  </div>
+</section>
+
 <main class="grid" id="grid"></main>
 
 <div class="modal" id="modal">
@@ -66,17 +92,17 @@ footer a{color:var(--text)}
 
 <script>
 /* ==========================================================
-   CONFIGURACIÓN: cambia esto por tu correo real
+   CONFIGURACIÓN
    ========================================================== */
 const CONTACTO = "jairobiix@icloud.com";
 
 /* ==========================================================
-   TUS EDICIONES: añade, quita o modifica entradas aquí.
-   - titulo, categoria, descripcion: texto que se ve
+   TUS VÍDEOS: añade, quita o modifica entradas aquí.
+   - titulo, descripcion: texto que se ve
    - miniatura: imagen de portada (ej: "media/portada.jpg") o ""
    - video: archivo de vídeo local (ej: "media/proyecto.mp4") o ""
-   - embed: enlace de YouTube/Vimeo no listado (ej: "https://www.youtube.com/embed/ID") o ""
-   - descargable: archivo que la gente puede bajarse directamente o ""
+   - embed: enlace de YouTube/Vimeo (ej: "https://www.youtube.com/embed/ID") o ""
+   - descargable: archivo que se puede bajar directamente o ""
    ========================================================== */
 const PROYECTOS = [
   {
@@ -96,73 +122,57 @@ const PROYECTOS = [
     video: "",
     embed: "",
     descargable: ""
-  },
-  {
-    titulo: "Proyecto de ejemplo 3",
-    categoria: "Fotografía",
-    descripcion: "Retoque fotográfico de ejemplo.",
-    miniatura: "",
-    video: "",
-    embed: "",
-    descargable: ""
   }
 ];
 
 /* ==========================================================
    LÓGICA (no hace falta tocar nada de aquí abajo)
    ========================================================== */
-const filtersEl = document.getElementById("filters");
 const gridEl = document.getElementById("grid");
 const modal = document.getElementById("modal");
 const media = document.getElementById("media");
-let categoriaActual = "Todos";
+const subidos = []; // vídeos añadidos desde esta página (solo en este navegador)
 
 document.getElementById("contacto").textContent = CONTACTO;
 document.getElementById("contacto").href = "mailto:" + CONTACTO;
 
-function pintarFiltros() {
-  const cats = ["Todos", ...new Set(PROYECTOS.map(p => p.categoria))];
-  filtersEl.innerHTML = "";
-  cats.forEach(c => {
-    const b = document.createElement("button");
-    b.textContent = c;
-    if (c === categoriaActual) b.classList.add("active");
-    b.onclick = () => { categoriaActual = c; pintarFiltros(); pintarGrid(); };
-    filtersEl.appendChild(b);
-  });
+function aEmbed(url) {
+  let m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return "https://www.youtube.com/embed/" + m[1];
+  m = url.match(/vimeo\.com\/(?:video\/)?(\d+)\/?([a-f0-9]+)?/);
+  if (m) return "https://player.vimeo.com/video/" + m[1] + (m[2] ? "?h=" + m[2] : "");
+  return null;
 }
 
 function pintarGrid() {
   gridEl.innerHTML = "";
-  PROYECTOS
-    .filter(p => categoriaActual === "Todos" || p.categoria === categoriaActual)
-    .forEach(p => {
-      const card = document.createElement("article");
-      card.className = "card";
+  [...subidos, ...PROYECTOS].forEach(p => {
+    const card = document.createElement("article");
+    card.className = "card";
 
-      const thumb = document.createElement("div");
-      thumb.className = "thumb";
-      if (p.miniatura) {
-        const img = document.createElement("img");
-        img.src = p.miniatura;
-        img.alt = p.titulo;
-        thumb.appendChild(img);
-      } else {
-        thumb.textContent = "▶ " + p.categoria;
-      }
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    if (p.miniatura) {
+      const img = document.createElement("img");
+      img.src = p.miniatura;
+      img.alt = p.titulo;
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = "▶ Vídeo";
+    }
 
-      const info = document.createElement("div");
-      info.className = "info";
-      const h = document.createElement("h3");
-      h.textContent = p.titulo;
-      const s = document.createElement("span");
-      s.textContent = p.categoria;
-      info.append(h, s);
+    const info = document.createElement("div");
+    info.className = "info";
+    const h = document.createElement("h3");
+    h.textContent = p.titulo;
+    const s = document.createElement("span");
+    s.textContent = p.embed || p.video ? "Vídeo" : "Sin vídeo";
+    info.append(h, s);
 
-      card.append(thumb, info);
-      card.onclick = () => abrir(p);
-      gridEl.appendChild(card);
-    });
+    card.append(thumb, info);
+    card.onclick = () => abrir(p);
+    gridEl.appendChild(card);
+  });
 }
 
 function abrir(p) {
@@ -184,7 +194,7 @@ function abrir(p) {
   }
 
   document.getElementById("m-title").textContent = p.titulo;
-  document.getElementById("m-desc").textContent = p.descripcion;
+  document.getElementById("m-desc").textContent = p.descripcion || "";
 
   const asunto = "Pedido de archivo: " + p.titulo;
   const cuerpo = "Hola, me gustaría recibir el archivo de \"" + p.titulo + "\".";
@@ -210,11 +220,64 @@ function cerrar() {
   media.innerHTML = ""; // para que el vídeo deje de sonar
 }
 
+document.getElementById("u-add").onclick = () => {
+  const titulo = document.getElementById("u-titulo").value.trim() || "Vídeo sin título";
+  const file = document.getElementById("u-file").files[0];
+  const link = document.getElementById("u-link").value.trim();
+  const code = document.getElementById("u-code");
+
+  if (file) {
+    subidos.unshift({
+      titulo,
+      categoria: "Vídeo",
+      descripcion: "Vídeo añadido desde este navegador.",
+      miniatura: "",
+      video: URL.createObjectURL(file),
+      embed: "",
+      descargable: ""
+    });
+    code.style.display = "none";
+  } else if (link) {
+    const embed = aEmbed(link);
+    if (!embed) {
+      alert("Ese enlace no parece de YouTube o Vimeo.");
+      return;
+    }
+    subidos.unshift({
+      titulo,
+      categoria: "Vídeo",
+      descripcion: "",
+      miniatura: "",
+      video: "",
+      embed,
+      descargable: ""
+    });
+    code.value =
+      "  {\n" +
+      "    titulo: " + JSON.stringify(titulo) + ",\n" +
+      "    categoria: \"Vídeo\",\n" +
+      "    descripcion: \"\",\n" +
+      "    miniatura: \"\",\n" +
+      "    video: \"\",\n" +
+      "    embed: " + JSON.stringify(embed) + ",\n" +
+      "    descargable: \"\"\n" +
+      "  },";
+    code.style.display = "block";
+  } else {
+    alert("Elige un archivo de vídeo o pega un enlace.");
+    return;
+  }
+
+  document.getElementById("u-titulo").value = "";
+  document.getElementById("u-file").value = "";
+  document.getElementById("u-link").value = "";
+  pintarGrid();
+};
+
 document.getElementById("close").onclick = cerrar;
 modal.onclick = e => { if (e.target === modal) cerrar(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
 
-pintarFiltros();
 pintarGrid();
 </script>
 </body>
