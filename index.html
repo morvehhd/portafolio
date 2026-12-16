@@ -104,29 +104,6 @@ section{position:relative;z-index:1}
 }
 .empty strong{display:block;color:var(--text);font-size:1.1rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
 
-/* ---------- subir vídeo ---------- */
-.upload-box{
-  background:var(--panel2);border:1px solid var(--line);padding:34px;clip-path:var(--clip);position:relative;
-}
-.upload-box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--cyan),var(--magenta))}
-.upload-box h3{font-size:1.1rem;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
-.upload-box .nota{color:var(--muted);font-size:.9rem;margin-bottom:22px;max-width:760px}
-.upload-box code{color:var(--cyan);font-size:.85em}
-.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:20px}
-.fields label{display:flex;flex-direction:column;gap:8px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.fields input{
-  background:var(--bg);color:var(--text);border:1px solid var(--line);padding:12px 14px;font:inherit;font-size:.92rem;
-  transition:border-color .2s,box-shadow .2s;
-}
-.fields input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.25)}
-.fields input[type=file]{padding:9px;font-size:.85rem;color:var(--muted)}
-#u-add{background:linear-gradient(90deg,var(--magenta),#ff6fb0);color:#fff}
-#u-add:hover{box-shadow:0 0 24px rgba(255,46,136,.45)}
-.code{
-  width:100%;margin-top:20px;min-height:150px;background:var(--bg);color:var(--cyan);border:1px solid var(--line);
-  padding:14px;font:13px ui-monospace,Menlo,monospace;display:none;
-}
-
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;background:rgba(3,4,8,.88);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
 .modal.open{display:flex}
@@ -152,7 +129,6 @@ footer a{color:var(--cyan);text-decoration:none}
   .topbar nav a{font-size:.68rem}
   .hero{padding:80px 20px 60px}
   .wrap{padding:0 20px 70px}
-  .upload-box{padding:24px}
 }
 </style>
 </head>
@@ -199,6 +175,7 @@ footer a{color:var(--cyan);text-decoration:none}
 <footer id="contacto">
   <p>Contacto: <a id="contacto-mail" href="#"></a></p>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 /* ==========================================================
@@ -207,17 +184,17 @@ footer a{color:var(--cyan);text-decoration:none}
 const CONTACTO = "jairobiix@icloud.com";
 
 /* ==========================================================
-   TUS VÍDEOS: añade, quita o modifica entradas aquí.
-   - titulo, descripcion: texto que se ve
-   - miniatura: imagen de portada (ej: "media/portada.jpg") o ""
-   - video: archivo de vídeo local (ej: "media/proyecto.mp4") o ""
-   - embed: enlace de YouTube/Vimeo (ej: "https://www.youtube.com/embed/ID") o ""
-   - descargable: archivo que se puede bajar directamente o ""
+   Los proyectos se cargan desde Supabase (ver admin.html para añadirlos).
    ========================================================== */
-const PROYECTOS = [];
+let PROYECTOS = [];
+
+// Conexión de solo lectura: la clave publicable es pública; las reglas de Supabase limitan lo que se puede hacer
+const SUPABASE_URL = "https://setwfekbypajmavvtepw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ivfUvP4Vw-4eogl_kXSf4g_ht7Z7eUi";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ==========================================================
-   LÓGICA (no hace falta tocar nada de aquí abajo)
+   LÓGICA
    ========================================================== */
 const gridEl = document.getElementById("grid");
 const modal = document.getElementById("modal");
@@ -365,7 +342,29 @@ document.getElementById("close").onclick = cerrar;
 modal.onclick = e => { if (e.target === modal) cerrar(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
 
+async function cargarProyectos() {
+  const { data, error } = await sb
+    .from("proyectos")
+    .select("*")
+    .order("creado_en", { ascending: false });
+  if (error) {
+    console.error(error);
+    gridEl.innerHTML = '<div class="empty"><strong>Error</strong>No se pudieron cargar los proyectos.</div>';
+    return;
+  }
+  PROYECTOS = data.map(p => ({
+    titulo: p.titulo,
+    descripcion: p.descripcion,
+    embed: p.embed,
+    miniatura: p.miniatura,
+    video: p.video,
+    descargable: ""
+  }));
+  pintarGrid();
+}
+
 pintarGrid();
+cargarProyectos();
 </script>
 </body>
 </html>
